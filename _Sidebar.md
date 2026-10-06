@@ -1,10 +1,11 @@
 # Pages
 
 - [Inicio](Home)
-- [ADR-0001-safe-invoice-retries](ADR-0001-safe-invoice-retries)
-- [ADR-0002-arca-tenant-context](ADR-0002-arca-tenant-context)
-- [ADR-0003-in-memory-certificates](ADR-0003-in-memory-certificates)
-- [ADR-0004-public-soap-contracts](ADR-0004-public-soap-contracts)
+- ADRs
+  - [ADR-0001-safe-invoice-retries](ADR-0001-safe-invoice-retries)
+  - [ADR-0002-arca-tenant-context](ADR-0002-arca-tenant-context)
+  - [ADR-0003-in-memory-certificates](ADR-0003-in-memory-certificates)
+  - [ADR-0004-public-soap-contracts](ADR-0004-public-soap-contracts)
 - [Arquitectura-general](Arquitectura-general)
 - [Arquitectura-y-reintentos](Arquitectura-y-reintentos)
 - [Avisos-de-terceros](Avisos-de-terceros)
