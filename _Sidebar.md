@@ -1,11 +1,6 @@
 # Pages
 
 - [Inicio](Home)
-- ADRs
-  - [ADR-0001-safe-invoice-retries](ADR-0001-safe-invoice-retries)
-  - [ADR-0002-arca-tenant-context](ADR-0002-arca-tenant-context)
-  - [ADR-0003-in-memory-certificates](ADR-0003-in-memory-certificates)
-  - [ADR-0004-public-soap-contracts](ADR-0004-public-soap-contracts)
 - [Arquitectura-general](Arquitectura-general)
 - [Arquitectura-y-reintentos](Arquitectura-y-reintentos)
 - [Avisos-de-terceros](Avisos-de-terceros)
@@ -20,9 +15,6 @@
 - [Health-checks](Health-checks)
 - [Herramienta-de-certificados](Herramienta-de-certificados)
 - [Inicio-rapido](Inicio-rapido)
-- [Plan-hito-1](Plan-hito-1)
-- [Plan-hito-7-wiki](Plan-hito-7-wiki)
-- [Plan-remaining-milestones](Plan-remaining-milestones)
 - [Proyecto](Proyecto)
 - [Publicar-versiones](Publicar-versiones)
 - [Referencia-healthchecks-contracts](Referencia-healthchecks-contracts)
@@ -30,3 +22,9 @@
 - [Servicios-y-cobertura](Servicios-y-cobertura)
 - [Transporte-SOAP](Transporte-SOAP)
 - [WSAA-y-certificados](WSAA-y-certificados)
+
+- ADRs
+  - [ADR-0001-safe-invoice-retries](ADR-0001-safe-invoice-retries)
+  - [ADR-0002-arca-tenant-context](ADR-0002-arca-tenant-context)
+  - [ADR-0003-in-memory-certificates](ADR-0003-in-memory-certificates)
+  - [ADR-0004-public-soap-contracts](ADR-0004-public-soap-contracts)
