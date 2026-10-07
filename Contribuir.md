@@ -43,7 +43,7 @@ dotnet build NetArcaWs.slnx --configuration Release --no-restore
 dotnet test --solution NetArcaWs.slnx --configuration Release --no-build --no-restore
 ```
 
-Las pruebas usan xUnit v3, FluentAssertions y Microsoft.Testing.Platform. La
+Las pruebas usan xUnit v3, AwesomeAssertions y Microsoft.Testing.Platform. La
 prueba de homologación se omite si no se proporcionaron sus variables de
 entorno; no agregues credenciales ni certificados al repositorio. Para
 comprobar el empaquetado local sin publicar:
@@ -57,6 +57,63 @@ No hace falta publicar paquetes ni solicitar permisos o secretos de publicación
 para desarrollar, probar o revisar un cambio. Los chequeos de CI compilan,
 ejecutan las pruebas, empaquetan los proyectos y hacen una instalación de prueba
 local de la herramienta.
+
+### Entorno local de ChatGPT / Codex
+
+El repositorio incluye [environment.toml](https://github.com/ARSASWebDesign/NetArcaWs/blob/main/.codex/environments/environment.toml)
+para Codex en la aplicación de escritorio de ChatGPT, y [AGENTS.md](Documento-AGENTS)
+con las decisiones e instrucciones para trabajar en el proyecto.
+
+Instala previamente el SDK indicado por `global.json` y asegúrate de que
+`dotnet` esté en el PATH del proceso que ejecuta los comandos. Usa el SDK de la
+arquitectura del equipo (por ejemplo, Arm64 en Apple Silicon). Las instrucciones
+oficiales de instalación cubren [macOS, Linux y Windows](https://learn.microsoft.com/dotnet/core/install/).
+Comprueba `dotnet --version` desde la raíz del repositorio; si falta una versión
+compatible, el setup se detendrá. No se instala ni cambia el SDK automáticamente.
+
+Abre esta raíz como proyecto en Codex y selecciona el entorno **NetArcaWs** en
+los ajustes de entornos locales. El archivo usa la estructura aceptada por la
+app: versión 1, setup general, overrides por plataforma y acciones compartidas.
+Si lo editas o guardas desde los ajustes, revisa el diff que genere la app.
+
+| Host que ejecuta los comandos | Perfil | Setup |
+| --- | --- | --- |
+| macOS | `setup.darwin` | Verifica SDK, restaura lockfiles y compila Release |
+| Linux, incluido WSL cuando ejecuta allí | `setup.linux` | Verifica SDK, restaura lockfiles y compila Release |
+| Windows nativo con PowerShell | `setup.win32` | Verifica SDK, restaura lockfiles y compila Release; detiene el flujo ante errores |
+
+Codex ejecuta el setup al crear un worktree. En un clon existente también puedes
+ejecutar los comandos de la sección anterior manualmente. El setup general
+restaura con `--locked-mode` si no se aplica un override. No modifica ramas,
+remotos, certificados ni configuraciones de la máquina.
+
+Las acciones **Build Release**, **Tests**, **Pack library and tool** y **CLI help**
+usan comandos .NET comunes a los tres sistemas, con restauración bloqueada
+incluso si todavía no se ejecutó el setup. Tests compila y ejecuta la solución;
+Pack genera los dos paquetes en `artifacts/`; CLI help muestra la ayuda sin crear
+certificados. No se publican paquetes mediante estas acciones.
+
+El entorno no configura secretos ni habilita pruebas reales de ARCA. La suite
+de integración sigue sus condiciones opt-in: si ya configuraste variables de
+homologación en tu shell, revísalas antes de ejecutar Tests. Mantén esas
+credenciales fuera de este archivo. En macOS usa PEM para certificados en
+memoria; la importación efímera de PFX está disponible en Windows/Linux.
+
+Ver [entornos locales de ChatGPT](https://learn.chatgpt.com/docs/environments/local-environment)
+y [certificados en memoria](Decisi%C3%B3n-3-Certificados-en-memoria).
+
+### Licencias de dependencias
+
+Revisa la licencia de cada dependencia nueva y de cada actualización, incluidas
+las herramientas de desarrollo. Las pruebas usan AwesomeAssertions 9.6.0
+(Apache-2.0), aislado mediante `PrivateAssets="all"`. No agregues
+FluentAssertions: desde v8 tiene condiciones comerciales diferentes, y la
+revisión de dependencias bloquea su incorporación. La versión 7.2.1 utilizada
+anteriormente también era Apache-2.0. Consulta los
+[avisos de terceros](Avisos-de-terceros) para el detalle y las fuentes.
+
+Las actualizaciones automáticas son propuestas de revisión; no garantizan que
+una nueva versión conserve la licencia anterior.
 
 ## Herramientas de mantenimiento .NET
 

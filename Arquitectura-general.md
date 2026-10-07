@@ -42,10 +42,11 @@ el builder de DI. No hay bypass TLS ni ejecución de procesos externos.
 ## Fachadas fiscales y contratos de servicio
 
 El repositorio contiene modelos públicos XML y fachadas generadas desde los
-WSDL versionados. El inventario actual es de 81 operaciones: WSFEv1 22,
-WSFEXv1 19, WSMTXCA 27, Padrón A4 2, Constancia por ruta A5 5, A10 2 y A13 4.
-Están en `NetArcaWs.Contracts.*` y `NetArcaWs.Services`; `AddNetArcaWs` registra
-las siete fachadas y `PadronService`. Los requests/responses autenticados son
+WSDL versionados. El inventario actual es de 183 operaciones: WSFEv1 22,
+WSFEXv1 19, WSMTXCA 27, Padrón A4 2, Constancia por ruta A5 5, A10 2, A13 4,
+WSCDC 6, WSFECred 21 y WSCPE 75. Están en `NetArcaWs.Contracts.*` y
+`NetArcaWs.Services`; `AddNetArcaWs` registra las diez fachadas de negocio y
+`PadronService`. Los requests/responses autenticados son
 tipados 1:1 con los XSD y la llamada recibe `ArcaTenantContext`; el cliente pide
 su ticket a WSAA e inserta la autenticación en una copia serializable del request.
 Los `Dummy` sin autenticación eligen entorno explícito y no piden ticket.
@@ -58,17 +59,20 @@ no cambia la representación SOAP. No se usa WCF: las fachadas usan
 son la fuente reproducible para la generación, no una afirmación de compatibilidad
 con todos los cambios futuros del servicio.
 
-La build Release y la suite de Hitos 2–5 se verificaron: 225 casos, 222 aprobados
-y 3 omitidos. Los 81 QName/SOAPAction se compararon con sus WSDL y 166 tipos
-raíz XML pasaron round-trip. Los 22 tipos de contrato con campos `DateTime`
-(`xs:date`/`xs:dateTime`) conservaron sus valores. En QA real hubo 9 casos:
-7 probes `Dummy` respondieron y 2 pruebas autenticadas se omitieron por falta de
-certificados; la homologación fiscal autenticada sigue pendiente.
+La verificación Release actual tuvo 420 casos, 415 aprobados, 5 omitidos
+(4 dependientes de ARCA y 1 test opt-in de engine), 0 fallos, 0 warnings y 0 errors.
+Las 183 operaciones se cotejaron con sus WSDL y 369 tipos
+raíz XML pasaron round-trip; los 56 tipos con `DateTime` (`xs:date`/`xs:dateTime`)
+conservaron sus valores. Los snapshots QA/producción de WSCDC, WSFECred y WSCPE tienen
+schemas coincidentes. En una corrida anterior a WSCPE respondieron 9 probes
+`Dummy` en QA real; 2 pruebas
+autenticadas se omitieron por falta de certificados. La homologación fiscal
+autenticada sigue pendiente.
 
 WSMTXCA modela el web service de factura electrónica con detalle y sus
-operaciones CAE/CAEA. No cubre por equivalencia todo el ciclo de Factura de
-Crédito Electrónica MiPyME; los contratos y reglas adicionales quedan fuera de
-esta afirmación. Ver el [ADR de contratos](Decisi%C3%B3n-4-Contratos-SOAP-p%C3%BAblicos)
+operaciones CAE/CAEA. WSFECred implementa el contrato posterior para la gestión
+de FCE MiPyME y cuentas corrientes, pero no está integrado con el diario ni
+`SafeInvoiceService`. Ver el [ADR de contratos](Decisi%C3%B3n-4-Contratos-SOAP-p%C3%BAblicos)
 y la [matriz de operaciones](Servicios-y-cobertura).
 
 `SoapTransport` limita la serialización del request y la lectura de response a
@@ -162,9 +166,10 @@ credenciales son administrados y no garantizan borrado de memoria.
 
 El TA contiene secretos. Su ToString los oculta, pero las propiedades Token,
 Sign y Xml siguen siendo sensibles. El servicio no registra mensajes SOAP.
-No hay reintentos automáticos ni persistencia distribuida. Reinicios, expulsión
-de entradas y procesos independientes pueden perder un TA todavía válido en
-ARCA; el error correspondiente no debe ocultarse ni tratarse como éxito.
+La caché incorporada es local al proceso. El paquete EF optativo agrega tickets
+cifrados compartidos cuando se selecciona explícitamente; el registro del
+paquete base no activa almacenamiento distribuido. Sus invariantes están en
+[ADR 0006](ADR-0006-shared-wsaa-tickets).
 
 ## Hito 1: agentes y validación
 
@@ -175,8 +180,8 @@ Integración revisó el contrato SOAP y la caché en una segunda tarea del agent
 Cripto, debido al límite de threads del entorno.
 
 La suite validada comprobó CMS y CSR con primitivas independientes de
-verificación, simuló HTTP/SOAP y controló el reloj. La suite Release final pasó
-198/225 casos (3 omitidos); build con 0 warnings y 0 errors. Los Dummies reales
+verificación, simuló HTTP/SOAP y controló el reloj. La suite Release actual pasó
+253/256 casos (3 omitidos); build con 0 warnings y 0 errors. Los Dummies reales
 en QA comprobaron disponibilidad, no autorización de negocio. La suite de
 homologación autenticada requiere certificados autorizados; compilar y pasar
 tests no demuestra aceptación fiscal. El inventario y las diferencias con Python están documentados en
@@ -221,6 +226,58 @@ revisión auditable que queda preparada hasta que la aplicación invoque
 explícitamente `ResumeAsync`. Aplican las reglas del
 [ADR 0001](Decisi%C3%B3n-1-Emisi%C3%B3n-y-reintentos-seguros); una prueba de diario no prueba
 la garantía del ciclo fiscal completo.
+
+### Persistencia opcional con Entity Framework Core
+
+El paquete `NetArcaWs.EntityFrameworkCore` implementa `IInvoiceJournal` sobre
+un `DbContext` mediante `IDbContextFactory<TContext>`. El paquete base no
+depende de EF. `NetArcaWsModelOptions` habilita, de forma inmutable, facturación
+(WSFEv1, WSFEXv1 y/o WSMTXCA), tickets WSAA para servicios seleccionados o
+ambos. El modelo operativo conserva solo las tablas elegidas.
+
+Los providers de stores MySQL, PostgreSQL y SQL Server son extras separados;
+MySQL/MariaDB requiere una versión explícita. Cinco extras de migraciones
+(`NetArcaWs.EntityFrameworkCore.Migrations.{Sqlite,MySql,MariaDb,PostgreSql,SqlServer}`)
+contienen contextos fijos e historias separadas por motor y módulo. La tarea de
+despliegue registra el paquete elegido, consulta `INetArcaWsMigrator.GetStatusAsync`,
+puede revisar SQL con `GenerateScript(module, fromMigration, toMigration,
+idempotent)` y llama `ApplyAsync` para avanzar. El modelo operativo del consumidor
+mantiene su propia historia; la ruta soportada de migrations oficiales usa sus
+contextos dedicados.
+
+El registro DI y el inicio normal de la API no conectan ni aplican migraciones.
+El actor de despliegue usa permisos de esquema; runtime usa permisos de datos
+mínimos. Serializá jobs externamente por base: el preflight ocurre antes del lock
+EF y no coordina otros actores. Ambos módulos se pueden aplicar en cualquier
+orden. Deshabilitarlos preserva tablas, historial y filas. Updates usan paquetes
+actualizados más migraciones oficiales pendientes; el consumidor no crea
+migraciones para esas tablas. Un cambio futuro añade una migración por módulo y
+motor, preserva las publicadas y prueba desde la anterior.
+
+No se adopta automáticamente el diario SQLite core, `EnsureCreated`, DDL manual
+o esquema con historia del consumidor. Tablas existentes sin historia oficial,
+IDs desconocidos, gaps y esquema incompleto se rechazan; no hay baseline
+automático ni instrucciones para insertar historia o borrar datos. SQLite no
+admite scripts idempotentes. Sus migraciones pueden crear además
+`__EFMigrationsLock`. PostgreSQL usa `public` y SQL Server usa `dbo`; los otros
+motores usan su schema por defecto. La API de conveniencia avanza solamente y no
+promete rollback uniforme de DDL entre motores.
+
+El modelo relacional documenta cuatro tablas funcionales, 15 DDL actuales (tres
+selecciones × cinco motores) y 10 scripts de migración inicial versionados (dos
+módulos × cinco motores). El DDL representa el modelo actual y los scripts el
+upgrade real `0`→`latest`; no son intercambiables ni baselines automáticos.
+
+CI 37547645296 pasó 510 pruebas (491 aprobadas, 19 opt-in skips, 0 fallos),
+build Release con 0 warnings; MySQL 8.4.11 20/20, MariaDB 11.4.13 20/20,
+PostgreSQL 17.6 19/19 y SQL Server Developer 16.0.4295.3 19/19, sin skips de
+motor. La corrida validó también los 10 SQL de migración, 15 DDL, 11 paquetes y
+un consumer/CLI nuevo. Es evidencia limitada a estas versiones/escenarios; no
+hubo llamadas ARCA ni publicación de extras. Certificados y worker siguen en
+[issue #19](https://github.com/ARSASWebDesign/NetArcaWs/issues/19). Consultar
+[ADR 0005](ADR-0005-ef-core-invoice-journal), la
+[guía del diario](Diario-fiscal) y el
+[modelo relacional](Modelo-relacional).
 
 ## Herramienta de certificados
 

@@ -2,6 +2,16 @@
 
 # NetArcaWs
 
+[![Última release](https://img.shields.io/github/v/release/ARSASWebDesign/NetArcaWs?label=GitHub%20release)](https://github.com/ARSASWebDesign/NetArcaWs/releases)
+[![NetArcaWs en NuGet](https://img.shields.io/nuget/v/NetArcaWs?label=NuGet%20biblioteca)](https://www.nuget.org/packages/NetArcaWs)
+[![NetArcaWs.Tool en NuGet](https://img.shields.io/nuget/v/NetArcaWs.Tool?label=NuGet%20tool)](https://www.nuget.org/packages/NetArcaWs.Tool)
+[![CI](https://github.com/ARSASWebDesign/NetArcaWs/actions/workflows/ci.yml/badge.svg)](https://github.com/ARSASWebDesign/NetArcaWs/actions/workflows/ci.yml)
+[![Release](https://github.com/ARSASWebDesign/NetArcaWs/actions/workflows/release.yml/badge.svg)](https://github.com/ARSASWebDesign/NetArcaWs/actions/workflows/release.yml)
+
+Los indicadores de NuGet muestran las versiones aceptadas e indexadas por el
+feed. Consultá [Inicio rápido](Inicio-rapido) para ver los comandos de
+instalación de la versión 0.6.0 y la [disponibilidad por paquete](Publicar-versiones#estado-de-activación).
+
 NetArcaWs es una biblioteca .NET para integrar servicios web de ARCA desde
 aplicaciones C#. Consulta [los servicios implementados](Servicios-implementados)
 para conocer el alcance de esta biblioteca y el
@@ -14,6 +24,10 @@ PyAfipWs ni homologación fiscal de una instalación.
 
 - [Inicio rápido](Inicio-rapido) — requisitos, paquetes y primera autenticación.
 - [Servicios implementados](Servicios-implementados) — qué hace cada cliente, cómo integrarlo y dónde consultar operaciones y manuales ARCA.
+- [WSCDC](WSCDC) — constatación y consulta de comprobantes.
+- [WSFECred](WSFECred) — gestión del ciclo de Factura de Crédito Electrónica MiPyME.
+- [Carta de Porte Electrónica](WSCPE) — traslados de granos y derivados, destinos, contingencias y catálogos.
+- [Seguimiento de servicios PyAfipWs pendientes](https://github.com/ARSASWebDesign/NetArcaWs/issues/10) — prioridades y comprobaciones de vigencia por organismo.
 - [Funcionalidades adicionales](Funcionalidades-adicionales) — multitenancy, certificados, health checks, CLI, emisión durable, cálculos, herramientas y publicación.
 - [Diagnóstico y glosario](Diagnostico-y-glosario) — errores, límites y términos habituales.
 - [Migración desde PyAfipWs](Migracion-desde-PyAfipWs) — equivalencias parciales y funciones que requieren una solución propia.
@@ -45,3 +59,8 @@ PyAfipWs ni homologación fiscal de una instalación.
 La homologación autenticada requiere certificados autorizados por ARCA. Un
 build, un test local, un health check o la publicación de un paquete no prueban
 por sí solos que una factura real será aceptada.
+
+## Homologación
+
+- [Homologación protegida de WSFE](Homologacion) — ejecución manual, credenciales y aprobación en GitHub.
+- [Pruebas fiscales en homologación](Homologacion-fiscal) — consultas autenticadas, numeración y emisión controlada de facturas B y C de prueba.
